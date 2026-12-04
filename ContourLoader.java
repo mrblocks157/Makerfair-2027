@@ -406,7 +406,7 @@ public class ContourLoader {
 
     public static void main(String[] args) throws Exception {
         // --- settings ---
-        String file = "/Users/jason/Documents/contours.png";
+        String file = "/Users/jason/Documents/contours2.png";
         double interval = 80;               // ft between contour lines
         int radius = 6, drop = 5;           // line detection
         int dilatePasses = 2, minSpeck = 30;
@@ -418,12 +418,14 @@ public class ContourLoader {
         int RB = 575, CB = 375;             // spot just uphill of a 3200 line
         double hA = 2800, hB = 3200;
 
-        // Step 1: lines
-        double[][] g = flattenBright(gray(file), 6, 8);
-        double[][] L = removeSpecks(dilate(lines(g, radius, drop), dilatePasses), minSpeck);
+        // Step 1
+        double[][] g = gray(file);
+        double[][] L = removeSpecks(dilate(lines(g, 6, 5), 2), 150);
+        boolean[][] road = RoadFix.roadMask(file, 1, 100);
 
-        // Step 2: regions
-        int[][] regions = labelRegions(L);
+// Step 2
+        int[][] regions = labelRegions(RoadFix.wallsWithRoads(L, road));
+        RoadFix.glueAcrossRoads(regions, road, 6, 40);
 
         // Step 3: graph
         Map<Integer, Set<Integer>> graph = regionGraph(regions, reach);
@@ -437,8 +439,10 @@ public class ContourLoader {
         double[][] terraced = terrace(regions, hgt);          // <-- add this line back
 
 // Step 5: smooth
-        double[][] z = pinLines(terraced, regions, reach, 0); // hA -> 0
-        // For hilltop maps: for (int t : tops) dome(z, regions, t, interval / 2);
+        double typical = hgt.values().stream().mapToDouble(d -> d).average().orElse(0);
+        double[][] z = pinLines(terraced, regions, reach, typical);
+        RoadFix.freeRoads(regions, road);      // <-- new line here
+        smooth(z, regions, smoothIters);
 
         GridViewer.show(z, 2, interval, "Smooth elevation");
 
