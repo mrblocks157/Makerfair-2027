@@ -64,12 +64,19 @@ public class GridViewer extends JPanel {
 
     public static void show(double[][] grid, int cell, double interval, String title) {
         SwingUtilities.invokeLater(() -> {
-            GridViewer v = new GridViewer(grid, cell);   // keep it in a variable
-            v.setContourInterval(interval);              // turn on contours
+            Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+            int fit = Math.min((int) (screen.width  * 0.9) / grid[0].length,
+                    (int) (screen.height * 0.85) / grid.length);
+            int useCell = Math.max(1, Math.min(cell, fit));
+
+            GridViewer v = new GridViewer(grid, useCell);
+            v.setContourInterval(interval);
             JFrame f = new JFrame(title);
             f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             f.add(new JScrollPane(v));
             f.pack();
+            f.setSize(Math.min(f.getWidth(),  (int) (screen.width  * 0.95)),
+                    Math.min(f.getHeight(), (int) (screen.height * 0.9)));
             f.setVisible(true);
         });
     }
