@@ -11,6 +11,7 @@ import java.util.*;
  *         -> band heights (from two labeled anchors, or from hilltops)
  *         -> pin line pixels -> Laplace smoothing -> elevation grid
  */
+
 public class ContourLoader {
 
     private static final int[][] DIRS4 = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
@@ -20,14 +21,17 @@ public class ContourLoader {
     /** Label for pixels that smoothing may change freely (e.g. inside label text). */
     static final int FREE = -1;
 
+
+
     // =====================================================================
     // Step 1: image -> line pixels
     // =====================================================================
 
     /** Brightness 0-255 for every pixel. */
     public static double[][] gray(String path) throws Exception {
-        BufferedImage img = ImageIO.read(new File(path));
-        int h = img.getHeight(), w = img.getWidth();
+        BufferedImage img = ImageIO.read(new File(path)); //imported
+        int h = img.getHeight(),
+                w = img.getWidth();
         double[][] g = new double[h][w];
         for (int r = 0; r < h; r++)
             for (int c = 0; c < w; c++) {
@@ -406,26 +410,22 @@ public class ContourLoader {
 
     public static void main(String[] args) throws Exception {
         // --- settings ---
-        String file = "/Users/jason/Documents/contours2.png";
+        String file = "/Users/jason/Documents/contours5.png";
         double interval = 80;               // ft between contour lines
-        int radius = 6, drop = 5;           // line detection
-        int dilatePasses = 2, minSpeck = 30;
-        int reach = 4;                      // how far across a line to look for neighbors
-        int smoothIters = 2000;
-        boolean debug = false;              // true = show brightness, regions and A->B path
 
-        int RA = 226, CA = 249;             // spot just uphill of the 2800 line
-        int RB = 575, CB = 375;             // spot just uphill of a 3200 line
-        double hA = 2800, hB = 3200;
+        int reach = 8;                      // how far across a line to look for neighbors
+        int smoothIters = 2000;
 
         // Step 1
         double[][] g = gray(file);
         double[][] L = removeSpecks(dilate(lines(g, 6, 5), 2), 150);
+        //GridViewer.show(L, 1, 0, "line mask");
         boolean[][] road = RoadFix.roadMask(file, 1, 100);
 
 // Step 2
         int[][] regions = labelRegions(RoadFix.wallsWithRoads(L, road));
-        RoadFix.glueAcrossRoads(regions, road, 6, 40);
+        RoadFix.glueAcrossRoads(regions, road, 6, 20);
+        //GridViewer.show(regionView(regions), 1, 0, "regions");
 
         // Step 3: graph
         Map<Integer, Set<Integer>> graph = regionGraph(regions, reach);

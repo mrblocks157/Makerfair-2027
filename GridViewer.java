@@ -6,7 +6,9 @@ public class GridViewer extends JPanel {
     private final double[][] grid;
     private final int cell;          // pixels per cell
     private double min, max;
+    static boolean showLines = true;
     private double interval = 0;   // 0 = contours off
+    double zoom = 1.0;
     public void setContourInterval(double interval) { this.interval = interval; repaint(); }
 
     public GridViewer(double[][] grid, int cell) {
@@ -23,7 +25,7 @@ public class GridViewer extends JPanel {
         // hover to read values
         addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseMoved(MouseEvent e) {
-                int c = e.getX() / cell, r = e.getY() / cell;
+                int c = (int)(e.getX() / (cell * zoom)), r = (int)(e.getY() / (cell * zoom));
                 if (r < grid.length && c < grid[0].length)
                     setToolTipText("(" + r + "," + c + ") = " + grid[r][c]);
             }
@@ -31,8 +33,10 @@ public class GridViewer extends JPanel {
     }
 
     @Override
+
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+        ((Graphics2D) g).scale(zoom, zoom);
         for (int r = 0; r < grid.length; r++)
             for (int c = 0; c < grid[0].length; c++) {
                 double v = grid[r][c];
@@ -43,7 +47,7 @@ public class GridViewer extends JPanel {
                 }
                 g.fillRect(c * cell, r * cell, cell, cell);
             }
-        if (interval > 0) {
+        if (showLines && interval > 0) {
             Graphics2D g2 = (Graphics2D) g;
             g2.setColor(Color.BLACK);
             int rows = grid.length, cols = grid[0].length;
@@ -70,15 +74,31 @@ public class GridViewer extends JPanel {
             int useCell = Math.max(1, Math.min(cell, fit));
 
             GridViewer v = new GridViewer(grid, useCell);
+            double zoom = Math.min(1.0, Math.min(screen.width * 0.9 / (grid[0].length * useCell),
+                    screen.height * 0.85 / (grid.length * useCell)));
+            v.zoom = zoom;
+            v.setPreferredSize(new Dimension((int)(grid[0].length * useCell * zoom),
+                    (int)(grid.length * useCell * zoom)));  // put this right after `new GridViewer(...)`
+
             v.setContourInterval(interval);
             JFrame f = new JFrame(title);
             f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            f.add(new JScrollPane(v));
+            f.add(v);
             f.pack();
-            f.setSize(Math.min(f.getWidth(),  (int) (screen.width  * 0.95)),
-                    Math.min(f.getHeight(), (int) (screen.height * 0.9)));
+
             f.setVisible(true);
+            v.setFocusable(true);
+            v.addKeyListener(new java.awt.event.KeyAdapter() {
+                public void keyPressed(java.awt.event.KeyEvent e) {
+                    if (e.getKeyCode() == java.awt.event.KeyEvent.VK_L) {
+                        showLines = !showLines;
+                        v.repaint();
+                    }
+                }
+            });
+            v.requestFocusInWindow();
         });
+
     }
 
     public static void main(String[] args) {
