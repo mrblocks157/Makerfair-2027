@@ -410,7 +410,7 @@ public class ContourLoader {
 
     public static void main(String[] args) throws Exception {
         // --- settings ---
-        String file = "/Users/jason/Documents/contours5.png";
+        String file = "C:/Users/Jason Zhang/OneDrive/Pictures/Screenshots/countours7.png.png";
         double interval = 80;               // ft between contour lines
 
         int reach = 8;                      // how far across a line to look for neighbors
@@ -431,7 +431,7 @@ public class ContourLoader {
         Map<Integer, Set<Integer>> graph = regionGraph(regions, reach);
 
         // Step 4: band heights from hill shading
-        double lightDeg = 140;   // this map site lights from the lower left
+        double lightDeg = 225;   // this map site lights from the lower left
         double[][] shade = ShadeHeights.shading(g, regions);
         Map<Long, Double> ev = ShadeHeights.votes(regions, shade, reach,
                 Math.cos(Math.toRadians(lightDeg)), Math.sin(Math.toRadians(lightDeg)));
